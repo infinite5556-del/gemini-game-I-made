@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六書美食食堂 - 單人漢字造字經營練習</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Serif TC', serif;
+            background-color: #2c1d11;
+            background-image: radial-gradient(#3d2919 1px, transparent 1px);
+            background-size: 16px 16px;
+            user-select: none;
+        }
+        .font-serif-tc {
+            font-family: 'Noto Serif TC', serif;
+        }
+        @keyframes float-up {
+            0% { opacity: 0; transform: translateY(15px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-float-up {
+            animation: float-up 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(217, 119, 6, 0.5);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-amber-950 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Welcome & Rules Opening Modal -->
+    <div id="welcomeModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-amber-950 border-4 border-amber-500 rounded-3xl max-w-xl w-full p-5 md:p-7 text-amber-100 shadow-2xl relative my-auto animate-float-up">
+            
+            <div class="text-center border-b-2 border-amber-700/60 pb-4 mb-4">
+                <div class="text-5xl mb-2">🏮🍜🏮</div>
+                <h2 class="text-2xl md:text-3xl font-black text-amber-200 font-serif-tc tracking-wide">
+                    六書美食食堂 - 單人經營挑戰
+                </h2>
+                <p class="text-xs md:text-sm text-amber-400/90 mt-1 font-medium">
+                    辨識六書造字法則，做菜服務顧客，挑戰5分鐘最高星等與營業額！
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+                <!-- Left 2 Cols: Game Rules -->
+                <div class="md:col-span-2 space-y-2.5 bg-amber-900/40 p-4 rounded-2xl border border-amber-700/50 text-xs md:text-sm">
+                    <h3 class="font-bold text-amber-300 text-sm md:text-base flex items-center gap-1.5 border-b border-amber-800 pb-1.5">
+                        <span>📜</span> 經營玩法指南
+                    </h3>
+                    
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-amber-700 text-amber-100 rounded-full w-5 h-5 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+                        <p><strong class="text-amber-200">造字烹飪：</strong>辨識左側題目之六書法則 (象形:中式 / 指事:西式 / 會意:日式 / 形聲:韓式)，答對即烹飪成功！</p>
+                    </div>
+
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-amber-700 text-amber-100 rounded-full w-5 h-5 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+                        <p><strong class="text-amber-200">端菜與道具：</strong>點擊備餐檯菜餚送給客人；備餐檯過滿可用右下角垃圾桶丟棄，或購買道具輔助！</p>
+                    </div>
+
+                    <div class="flex items-start gap-2.5">
+                        <span class="bg-amber-700 text-amber-100 rounded-full w-5 h-5 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                        <p><strong class="text-amber-200">評分機制：</strong>客人等太久生氣離去扣5分；每獲得50分提升1顆星，5分鐘後進行最終評價！</p>
+                    </div>
+                </div>
+
+                <!-- Right Col: QR Code Share Box -->
+                <div class="bg-amber-900/60 p-4 rounded-2xl border border-amber-600/50 flex flex-col items-center justify-between text-center">
+                    <span class="text-xs font-bold text-amber-300 flex items-center gap-1">
+                        <span>📱</span> 手機遊玩 / 分享
+                    </span>
+                    
+                    <div class="bg-amber-100 p-2 rounded-xl my-2 shadow-inner border border-amber-400/80 flex items-center justify-center min-h-[110px] min-w-[110px]">
+                        <div id="shareQrCode" class="flex items-center justify-center"></div>
+                    </div>
+
+                    <button onclick="copyGameLink()" class="w-full bg-amber-800 hover:bg-amber-700 text-amber-200 text-[11px] font-bold py-1.5 px-2 rounded-xl transition-all border border-amber-600 flex items-center justify-center gap-1 active:scale-95">
+                        <span>🔗</span>
+                        <span id="copyBtnText">複製遊戲連結</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="mt-5 text-center">
+                <button onclick="startGame()" class="w-full max-w-md bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-600 hover:brightness-110 text-amber-950 font-black py-3.5 px-8 rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all text-base md:text-lg border-2 border-amber-200 tracking-wider">
+                    🍳 開啟食堂 (5分鐘限時經營)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Props Shop Modal -->
+    <div id="shopModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-amber-950 border-4 border-amber-500 rounded-3xl max-w-md w-full p-5 text-amber-100 shadow-2xl relative animate-float-up">
+            <div class="flex justify-between items-center border-b border-amber-700 pb-2 mb-3">
+                <h3 class="text-xl font-black text-amber-200 font-serif-tc flex items-center gap-2">
+                    <span>🛒</span> 食堂道具小舖
+                </h3>
+                <button onclick="toggleShopModal()" class="text-amber-400 hover:text-amber-100 text-2xl font-bold px-2">✕</button>
+            </div>
+
+            <div class="space-y-3 my-3">
+                <!-- Prop 1 -->
+                <div class="bg-amber-900/60 p-3 rounded-2xl border border-amber-700 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🍹</span>
+                        <div>
+                            <div class="font-bold text-amber-200 text-sm">安撫特調</div>
+                            <div class="text-xs text-amber-400/80">立即恢復所有顧客 100% 耐心</div>
+                        </div>
+                    </div>
+                    <button onclick="buyProp('drink')" class="bg-amber-600 hover:bg-amber-500 text-amber-950 font-black px-3 py-1.5 rounded-xl text-xs shrink-0 active:scale-95 border border-yellow-300">
+                        🪙 $40 購買
+                    </button>
+                </div>
+
+                <!-- Prop 2 -->
+                <div class="bg-amber-900/60 p-3 rounded-2xl border border-amber-700 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🔔</span>
+                        <div>
+                            <div class="font-bold text-amber-200 text-sm">招客金鈴</div>
+                            <div class="text-xs text-amber-400/80">立即補滿所有空位的上門新顧客</div>
+                        </div>
+                    </div>
+                    <button onclick="buyProp('bell')" class="bg-amber-600 hover:bg-amber-500 text-amber-950 font-black px-3 py-1.5 rounded-xl text-xs shrink-0 active:scale-95 border border-yellow-300">
+                        🪙 $60 購買
+                    </button>
+                </div>
+
+                <!-- Prop 3 -->
+                <div class="bg-amber-900/60 p-3 rounded-2xl border border-amber-700 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">👨‍🍳</span>
+                        <div>
+                            <div class="font-bold text-amber-200 text-sm">廚藝大師升級</div>
+                            <div class="text-xs text-amber-400/80">每成功賣出一道菜永久額外 +$10 金幣</div>
+                        </div>
+                    </div>
+                    <button onclick="buyProp('chef')" class="bg-amber-600 hover:bg-amber-500 text-amber-950 font-black px-3 py-1.5 rounded-xl text-xs shrink-0 active:scale-95 border border-yellow-300">
+                        🪙 $100 購買
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button onclick="toggleShopModal()" class="bg-amber-800 hover:bg-amber-700 text-amber-200 text-xs font-bold py-2 px-6 rounded-xl border border-amber-600">
+                    返回食堂
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Header / Status Bar -->
+    <header class="bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 border-b-4 border-amber-600 text-amber-100 py-2.5 px-4 shadow-xl sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🏮🍜</span>
+                <div>
+                    <h1 class="text-lg md:text-xl font-black text-amber-200 tracking-wide font-serif-tc">六書美食食堂</h1>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div class="flex items-center gap-3 md:gap-5 bg-black/40 px-3.5 py-1.5 rounded-2xl border border-amber-600/50 text-sm md:text-base font-bold">
+                <div class="flex items-center gap-1">
+                    <span>評分星等:</span>
+                    <span class="text-yellow-300 font-black text-lg">⭐<span id="starDisplay">0</span></span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <span>營業額:</span>
+                    <span class="text-emerald-400 font-black text-lg">🪙$<span id="coinDisplay">0</span></span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <span>總得分:</span>
+                    <span class="text-amber-200 font-black text-lg">🏆<span id="scoreDisplay">0</span></span>
+                </div>
+            </div>
+
+            <!-- Timer & BGM Toggle -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 bg-black/60 px-3.5 py-1.5 rounded-full border border-amber-500/60 shadow-inner">
+                    <span class="text-base">⏳</span>
+                    <span id="gameTimer" class="font-mono text-base md:text-lg font-black text-yellow-300">05:00</span>
+                </div>
+
+                <button id="bgmToggleBtn" onclick="toggleBGM()" class="flex items-center gap-1 bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 px-3 py-1.5 rounded-full border border-amber-400/40 transition-all text-xs md:text-sm font-bold cursor-pointer">
+                    <span id="bgmIcon">🎵</span>
+                    <span id="bgmText">配樂</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Split Screen -->
+    <main class="max-w-6xl w-full mx-auto p-3 grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 my-auto">
+
+        <!-- ================= LEFT SECTION: 識字廚房 ================= -->
+        <section class="bg-gradient-to-b from-amber-950/60 via-amber-900/40 to-stone-900/90 rounded-3xl p-4 border-4 border-amber-700/80 shadow-2xl flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b-2 border-amber-700/60 pb-2 mb-3">
+                    <span class="text-base md:text-lg font-black text-amber-200 flex items-center gap-2 font-serif-tc">
+                        <span>🍳</span> 識字廚房
+                    </span>
+                    <span class="text-xs text-amber-400 bg-amber-950 px-2 py-0.5 rounded-full border border-amber-700">
+                        造字原理判定
+                    </span>
+                </div>
+
+                <!-- Quiz Card + Cook Overlay -->
+                <div class="bg-amber-950/80 border-2 border-amber-600/50 rounded-2xl p-4 text-center relative mb-4 shadow-inner">
+                    <div id="quizBox">
+                        <span class="text-xs font-bold text-amber-400 tracking-wider">請判定下方漢字的六書法則</span>
+                        <div id="targetChar" class="text-8xl md:text-9xl font-black text-amber-100 font-serif-tc my-2 drop-shadow-md">山</div>
+                        
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <button onclick="submitAnswer('象形')" class="bg-red-900/90 hover:bg-red-800 text-amber-100 border-2 border-red-500/70 rounded-2xl py-3 px-2 text-base md:text-lg font-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-1">
+                                🥟 象形 (中式)
+                            </button>
+                            <button onclick="submitAnswer('指事')" class="bg-blue-900/90 hover:bg-blue-800 text-amber-100 border-2 border-blue-500/70 rounded-2xl py-3 px-2 text-base md:text-lg font-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-1">
+                                🥩 指事 (西式)
+                            </button>
+                            <button onclick="submitAnswer('會意')" class="bg-emerald-900/90 hover:bg-emerald-800 text-amber-100 border-2 border-emerald-500/70 rounded-2xl py-3 px-2 text-base md:text-lg font-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-1">
+                                🍜 會意 (日式)
+                            </button>
+                            <button onclick="submitAnswer('形聲')" class="bg-purple-900/90 hover:bg-purple-800 text-amber-100 border-2 border-purple-500/70 rounded-2xl py-3 px-2 text-base md:text-lg font-black transition-all active:scale-95 shadow-md flex items-center justify-center gap-1">
+                                🍗 形聲 (韓式)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cooking Success Transform Stage -->
+                    <div id="transformStage" class="hidden absolute inset-0 bg-amber-950/95 backdrop-blur-md rounded-2xl flex flex-col items-center justify-center p-3 text-center z-20 animate-float-up">
+                        <div id="dishEmoji" class="text-7xl md:text-8xl my-1">🍲</div>
+                        <h4 id="dishTitle" class="text-xl md:text-2xl font-black text-amber-200 font-serif-tc">紅燒牛腩</h4>
+                        <p id="ruleExplanation" class="text-xs md:text-sm text-amber-300 my-2 px-3 line-clamp-2"></p>
+                        <button onclick="transferDishToCounter()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white text-sm md:text-base font-black px-5 py-2 rounded-full shadow-lg transition-all active:scale-95 border border-emerald-300 mt-1">
+                            🍳 端至備餐檯 ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dish Counter Area -->
+            <div class="bg-black/50 rounded-2xl p-3 border-2 border-amber-800/60">
+                <div class="flex justify-between items-center mb-2 text-xs md:text-sm font-bold text-amber-300">
+                    <span>🍽️ 出菜備餐檯 (<span id="counterCount">0</span>/3)</span>
+                    <span class="text-[11px] text-amber-400/80 font-normal">點擊菜餚後可端給客人或丟棄</span>
+                </div>
+                <div id="counterGrid" class="grid grid-cols-3 gap-2 min-h-[70px] items-center text-center text-xs text-amber-400/50">
+                    <div class="col-span-3 py-3 italic">答對題目做菜備餐</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= RIGHT SECTION: 食堂櫃檯 ================= -->
+        <section class="bg-gradient-to-b from-stone-900/90 via-amber-950/50 to-amber-900/60 rounded-3xl p-4 border-4 border-amber-700/80 shadow-2xl flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b-2 border-amber-700/60 pb-2 mb-3">
+                    <span class="text-base md:text-lg font-black text-amber-200 flex items-center gap-2 font-serif-tc">
+                        <span>🍱</span> 食堂櫃檯
+                    </span>
+                    <span class="text-xs text-amber-400 bg-amber-950 px-2 py-0.5 rounded-full border border-amber-700">
+                        顧客服務區
+                    </span>
+                </div>
+
+                <!-- Customer Seats (Vertical Stack for maximum readability) -->
+                <div class="space-y-3">
+                    <div id="customerSlot-0" class="bg-amber-950/70 border-2 border-amber-800/60 rounded-2xl p-3 min-h-[105px] flex items-center justify-center"></div>
+                    <div id="customerSlot-1" class="bg-amber-950/70 border-2 border-amber-800/60 rounded-2xl p-3 min-h-[105px] flex items-center justify-center"></div>
+                    <div id="customerSlot-2" class="bg-amber-950/70 border-2 border-amber-800/60 rounded-2xl p-3 min-h-[105px] flex items-center justify-center"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Right Tools: Trash Can & Props Shop -->
+            <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-amber-700/50">
+                <button onclick="discardSelectedDish()" class="bg-gradient-to-r from-stone-800 to-red-950 hover:from-stone-700 hover:to-red-900 text-red-200 text-xs md:text-sm font-bold py-2.5 px-3 rounded-2xl border border-red-700/60 flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all">
+                    <span>🗑️</span>
+                    <span>丟棄選取菜餚</span>
+                </button>
+
+                <button onclick="toggleShopModal()" class="bg-gradient-to-r from-amber-700 to-yellow-700 hover:from-amber-600 hover:to-yellow-600 text-amber-100 text-xs md:text-sm font-bold py-2.5 px-3 rounded-2xl border border-yellow-500/60 flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all">
+                    <span>🛒</span>
+                    <span>購買道具小舖</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Game Over / Settlement Modal -->
+    <div id="gameOverModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-amber-950 border-4 border-amber-500 rounded-3xl max-w-md w-full p-6 text-amber-100 text-center shadow-2xl relative animate-float-up">
+            <div class="text-6xl my-2">🏆🏮🏆</div>
+            <h2 class="text-2xl md:text-3xl font-black text-yellow-300 font-serif-tc my-1">
+                食堂今日營業結束！
+            </h2>
+            <p class="text-xs text-amber-300 mb-4 font-bold">
+                感謝您的熱情經營，以下是您的成果評價報告：
+            </p>
+
+            <div class="bg-amber-900/80 p-4 rounded-2xl border-2 border-amber-500/60 space-y-2 text-left text-sm font-bold my-4">
+                <div class="flex justify-between items-center border-b border-amber-700 pb-1.5">
+                    <span>⭐ 評分星等：</span>
+                    <span id="finalStars" class="text-yellow-300 font-black text-lg">⭐ 0</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-amber-700 pb-1.5">
+                    <span>🪙 總營業額：</span>
+                    <span id="finalCoins" class="text-emerald-300 font-black text-lg">$0</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-amber-700 pb-1.5">
+                    <span>🏆 總累積得分：</span>
+                    <span id="finalScore" class="text-amber-200 font-black text-lg">0 分</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>🍽️ 成功上菜次數：</span>
+                    <span id="finalDishes" class="text-blue-300 font-black text-lg">0 道</span>
+                </div>
+            </div>
+
+            <button onclick="restartGame()" class="w-full bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:brightness-110 text-amber-950 font-black py-3 rounded-2xl shadow-lg hover:scale-102 transition-all text-base border border-amber-300 mt-2">
+                🔄 重新開啟營業
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ================= 漢字題庫資料庫 (六書造字法則考據 - 完整60+題庫) ================= */
+        const KANJI_BANK = [
+            // 1. 象形 (中式美食 🥟)
+            { char: "山", rule: "象形", dish: "紅燒牛腩", emoji: "🍲", price: 30, explanation: "【象形】描繪山峰聳立之具體外形。", ruleCategory: "中式" },
+            { char: "日", rule: "象形", dish: "黃金燒賣", emoji: "🥟", price: 25, explanation: "【象形】描繪太陽圓形與其中黑光之形貌。", ruleCategory: "中式" },
+            { char: "月", rule: "象形", dish: "廣式月餅", emoji: "🥮", price: 35, explanation: "【象形】描繪缺月之彎曲輪廓。", ruleCategory: "中式" },
+            { char: "水", rule: "象形", dish: "冰鎮酸梅湯", emoji: "🍹", price: 20, explanation: "【象形】描繪水流潺潺之形。", ruleCategory: "中式" },
+            { char: "木", rule: "象形", dish: "炭烤香腸", emoji: "🌭", price: 25, explanation: "【象形】描繪樹木主幹與枝葉根莖之形。", ruleCategory: "中式" },
+            { char: "鳥", rule: "象形", dish: "北京烤鴨", emoji: "🦆", price: 45, explanation: "【象形】描繪飛鳥之頭、羽毛與爪腳之形。", ruleCategory: "中式" },
+            { char: "魚", rule: "象形", dish: "清蒸鱸魚", emoji: "🐟", price: 40, explanation: "【象形】描繪魚頭、魚身、魚鱗與魚尾。", ruleCategory: "中式" },
+            { char: "羊", rule: "象形", dish: "清燉羊肉湯", emoji: "🍲", price: 35, explanation: "【象形】描繪羊角與羊身之具體樣子。", ruleCategory: "中式" },
+            { char: "火", rule: "象形", dish: "四川麻辣鍋", emoji: "🍲", price: 50, explanation: "【象形】描繪火焰向上竄升蔓延之形。", ruleCategory: "中式" },
+            { char: "人", rule: "象形", dish: "手工饅頭", emoji: "🍞", price: 20, explanation: "【象形】描繪人側面站立之形。", ruleCategory: "中式" },
+            { char: "口", rule: "象形", dish: "滋補燉湯", emoji: "🥣", price: 30, explanation: "【象形】描繪嘴巴張開之形。", ruleCategory: "中式" },
+            { char: "爪", rule: "象形", dish: "紅燒雞爪", emoji: "🍗", price: 25, explanation: "【象形】描繪獸類或鳥類之爪。", ruleCategory: "中式" },
+            { char: "門", rule: "象形", dish: "門釘肉餅", emoji: "🥟", price: 30, explanation: "【象形】描繪兩扇門之形。", ruleCategory: "中式" },
+            { char: "雨", rule: "象形", dish: "鮮筍清湯", emoji: "🍵", price: 20, explanation: "【象形】描繪從雲層落下之雨滴。", ruleCategory: "中式" },
+            { char: "禾", rule: "象形", dish: "香米白飯", emoji: "🍚", price: 15, explanation: "【象形】描繪穀物成熟垂下之貌。", ruleCategory: "中式" },
+            { char: "西", rule: "象形", dish: "西瓜冰沙", emoji: "🍉", price: 25, explanation: "【象形】描繪鳥巢之形，為「棲」之本字。", ruleCategory: "中式" },
+            { char: "會", rule: "象形", dish: "燴什錦豆腐", emoji: "🍲", price: 35, explanation: "【象形】描繪器物上加蓋之形，本義為器蓋。", ruleCategory: "中式" },
+
+            // 2. 指事 (西式美食 🥩)
+            { char: "上", rule: "指事", dish: "美式熟成牛排", emoji: "🥩", price: 50, explanation: "【指事】於橫線之上標示一點，代表上方。", ruleCategory: "西式" },
+            { char: "下", rule: "指事", dish: "義大利肉醬麵", emoji: "🍝", price: 35, explanation: "【指事】於橫線之下標示符號，代表下方。", ruleCategory: "西式" },
+            { char: "刃", rule: "指事", dish: "法式嫩煎鴨胸", emoji: "🦆", price: 45, explanation: "【指事】在『刀』之刀口處加一點，指出刀刃。", ruleCategory: "西式" },
+            { char: "本", rule: "指事", dish: "松露蘑菇燉飯", emoji: "🥘", price: 40, explanation: "【指事】在『木』底部加一橫，指明樹根。", ruleCategory: "西式" },
+            { char: "末", rule: "指事", dish: "焗烤起司海鮮", emoji: "🧀", price: 35, explanation: "【指事】在『木』頂端加一長橫，指明樹梢。", ruleCategory: "西式" },
+            { char: "甘", rule: "指事", dish: "法式烤布蕾", emoji: "🍮", price: 30, explanation: "【指事】在口中加一橫，表示含著甜美食物。", ruleCategory: "西式" },
+            { char: "旦", rule: "指事", dish: "晨光歐姆蛋", emoji: "🍳", price: 25, explanation: "【指事】日在地平線之上，指早晨。", ruleCategory: "西式" },
+            { char: "亦", rule: "指事", dish: "德式烤香腸", emoji: "🌭", price: 30, explanation: "【指事】在腋下位置指事。", ruleCategory: "西式" },
+            { char: "寸", rule: "指事", dish: "義大利披薩", emoji: "🍕", price: 40, explanation: "【指事】手指下一橫，標示一寸之距。", ruleCategory: "西式" },
+            { char: "中", rule: "指事", dish: "半熟漢堡排", emoji: "🍔", price: 45, explanation: "【指事】口中貫穿一線，表中間。", ruleCategory: "西式" },
+            { char: "一", rule: "指事", dish: "炸薯條", emoji: "🍟", price: 20, explanation: "【指事】一條線代表數目。", ruleCategory: "西式" },
+            { char: "二", rule: "指事", dish: "起司夾心餅", emoji: "🍪", price: 25, explanation: "【指事】兩條線代表數字二。", ruleCategory: "西式" },
+            { char: "三", rule: "指事", dish: "三明治", emoji: "🥪", price: 30, explanation: "【指事】三條線代表數字三。", ruleCategory: "西式" },
+
+            // 3. 會意 (日式美食 🍜)
+            { char: "休", rule: "會意", dish: "豚骨叉燒拉麵", emoji: "🍜", price: 40, explanation: "【會意】人靠在樹木旁休息。", ruleCategory: "日式" },
+            { char: "看", rule: "會意", dish: "鮮美鮭魚壽司", emoji: "🍣", price: 35, explanation: "【會意】手在目之上，表觀看。", ruleCategory: "日式" },
+            { char: "明", rule: "會意", dish: "日式照燒雞腿", emoji: "🍗", price: 35, explanation: "【會意】日與月兩發光體合成光明。", ruleCategory: "日式" },
+            { char: "武", rule: "會意", dish: "日式炸豬排", emoji: "🥩", price: 40, explanation: "【會意】止戈為武。", ruleCategory: "日式" },
+            { char: "鳴", rule: "會意", dish: "特級綜合刺身", emoji: "🍱", price: 50, explanation: "【會意】鳥張口鳴叫。", ruleCategory: "日式" },
+            { char: "尖", rule: "會意", dish: "海苔三角飯糰", emoji: "🍙", price: 20, explanation: "【會意】小而大，末端尖銳。", ruleCategory: "日式" },
+            { char: "森", rule: "會意", dish: "蒲燒鰻魚飯", emoji: "🍱", price: 45, explanation: "【會意】三木相連，表示森林。", ruleCategory: "日式" },
+            { char: "林", rule: "會意", dish: "抹茶蕨餅", emoji: "🍡", price: 25, explanation: "【會意】雙木成林。", ruleCategory: "日式" },
+            { char: "从", rule: "會意", dish: "和風定食", emoji: "🍱", price: 40, explanation: "【會意】二人相隨。", ruleCategory: "日式" },
+            { char: "安", rule: "會意", dish: "溫泉蛋", emoji: "🥚", price: 20, explanation: "【會意】女在屋下，表示安穩。", ruleCategory: "日式" },
+            { char: "好", rule: "會意", dish: "親子丼", emoji: "🍚", price: 35, explanation: "【會意】女與子，表示美好。", ruleCategory: "日式" },
+            { char: "炎", rule: "會意", dish: "炙燒干貝", emoji: "🐚", price: 45, explanation: "【會意】二火燃燒。", ruleCategory: "日式" },
+            { char: "磊", rule: "會意", dish: "石鍋豆腐", emoji: "🍲", price: 30, explanation: "【會意】三石堆疊。", ruleCategory: "日式" },
+            { char: "品", rule: "會意", dish: "什錦天婦羅", emoji: "🍤", price: 40, explanation: "【會意】三口評頭論足。", ruleCategory: "日式" },
+            { char: "鮮", rule: "會意", dish: "頂級生魚片", emoji: "🍣", price: 55, explanation: "【會意】魚與羊美味之結合。", ruleCategory: "日式" },
+            { char: "出", rule: "會意", dish: "日式章魚燒", emoji: "🐙", price: 30, explanation: "【會意】從止從凵，表示腳步自穴口跨出。", ruleCategory: "日式" },
+            { char: "合", rule: "會意", dish: "日式茶碗蒸", emoji: "🍲", price: 25, explanation: "【會意】從亼從口，表示器蓋與口相合。", ruleCategory: "日式" },
+
+            // 4. 形聲 (韓式美食 🍗)
+            { char: "採", rule: "形聲", dish: "韓式海鮮煎餅", emoji: "🥞", price: 35, explanation: "【形聲】扌為形符，采為聲符。", ruleCategory: "韓式" },
+            { char: "櫻", rule: "形聲", dish: "韓式炸雞", emoji: "🍗", price: 40, explanation: "【形聲】木為形符，嬰為聲符。", ruleCategory: "韓式" },
+            { char: "江", rule: "形聲", dish: "韓式人蔘雞湯", emoji: "🍲", price: 45, explanation: "【形聲】氵為形符，工為聲符。", ruleCategory: "韓式" },
+            { char: "花", rule: "形聲", dish: "韓式豆腐鍋", emoji: "🍲", price: 30, explanation: "【形聲】艹為形符，化為聲符。", ruleCategory: "韓式" },
+            { char: "媽", rule: "形聲", dish: "韓式石鍋拌飯", emoji: "🍚", price: 35, explanation: "【形聲】女為形符，馬為聲符。", ruleCategory: "韓式" },
+            { char: "清", rule: "形聲", dish: "韓式辣炒年糕", emoji: "🍡", price: 25, explanation: "【形聲】氵為形符，青為聲符。", ruleCategory: "韓式" },
+            { char: "鐵", rule: "形聲", dish: "韓式部隊鍋", emoji: "🫕", price: 50, explanation: "【形聲】金為形符，𢦏為聲符。", ruleCategory: "韓式" },
+            { char: "銅", rule: "形聲", dish: "銅盤烤肉", emoji: "🍖", price: 50, explanation: "【形聲】金為形符，同為聲符。", ruleCategory: "韓式" },
+            { char: "銀", rule: "形聲", dish: "銀耳紅棗茶", emoji: "🍹", price: 20, explanation: "【形聲】金為形符，艮為聲符。", ruleCategory: "韓式" },
+            { char: "情", rule: "形聲", dish: "韓式辣豆腐", emoji: "🍲", price: 30, explanation: "【形聲】忄為形符，青為聲符。", ruleCategory: "韓式" },
+            { char: "袋", rule: "形聲", dish: "韓式冷麵", emoji: "🍜", price: 35, explanation: "【形聲】衣為形符，代為聲符。", ruleCategory: "韓式" },
+            { char: "湖", rule: "形聲", dish: "海帶芽湯", emoji: "🥣", price: 20, explanation: "【形聲】氵為形符，胡為聲符。", ruleCategory: "韓式" },
+            { char: "跑", rule: "形聲", dish: "韓式泡菜", emoji: "🥬", price: 15, explanation: "【形聲】足為形符，包為聲符。", ruleCategory: "韓式" },
+            { char: "爸", rule: "形聲", dish: "韓式燒酒", emoji: "🍶", price: 25, explanation: "【形聲】父為形符，巴為聲符。", ruleCategory: "韓式" },
+            { char: "芳", rule: "形聲", dish: "韓式烤肉包葉", emoji: "🥬", price: 20, explanation: "【形聲】艹為形符，方為聲符。", ruleCategory: "韓式" },
+            { char: "驚", rule: "形聲", dish: "韓式炒雜菜", emoji: "🥘", price: 35, explanation: "【形聲】心為形符，京為聲符。", ruleCategory: "韓式" }
+        ];
+
+        /* ================= GAME STATE VARIABLES ================= */
+        const CUSTOMER_AVATARS = ["👨‍💼", "👩‍🎓", "👴", "👧", "👱‍♂️", "👩‍🍳", "🧔", "👵", "👦"];
+
+        let gameState = {
+            score: 0,
+            coins: 0,
+            stars: 0,
+            dishesServed: 0,
+            coinBonus: 0, // Props shop upgrade
+            availableKanji: [],
+            currentQuiz: null,
+            pendingDish: null,
+            counterDishes: [],
+            selectedDishIndex: null,
+            customerSlots: [null, null, null]
+        };
+
+        let gameTimerInterval = null;
+        let customerLoopInterval = null;
+        let isGameStarted = false;
+        const TOTAL_GAME_TIME = 300; // 5 minutes
+        let timeRemaining = TOTAL_GAME_TIME;
+
+        function getShareableUrl() {
+            let url = window.location.href;
+            if (!url || url.startsWith('blob:') || url.startsWith('about:') || url.length > 200) {
+                if (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('blob:')) {
+                    url = window.location.origin + window.location.pathname;
+                } else {
+                    url = "https://github.com";
+                }
+            }
+            return url;
+        }
+
+        function initWelcomeModal() {
+            const qrContainer = document.getElementById('shareQrCode');
+            if (qrContainer) {
+                qrContainer.innerHTML = '';
+                const targetUrl = getShareableUrl();
+                try {
+                    if (typeof QRCode !== 'undefined') {
+                        new QRCode(qrContainer, {
+                            text: targetUrl,
+                            width: 100,
+                            height: 100,
+                            colorDark : "#2c1d11",
+                            colorLight : "#fef3c7",
+                            correctLevel : QRCode.CorrectLevel.M
+                        });
+                    } else {
+                        throw new Error("Fallback to image");
+                    }
+                } catch (e) {
+                    const encoded = encodeURIComponent(targetUrl);
+                    qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encoded}&color=2c1d11&bgcolor=fef3c7" alt="QR Code" class="w-24 h-24 object-contain" />`;
+                }
+            }
+        }
+
+        function copyGameLink() {
+            const targetUrl = getShareableUrl();
+            const tempInput = document.createElement('input');
+            tempInput.value = targetUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            let success = false;
+            try { success = document.execCommand('copy'); } catch (err) { success = false; }
+            document.body.removeChild(tempInput);
+
+            const btnText = document.getElementById('copyBtnText');
+            if (btnText) {
+                btnText.innerText = success ? '✅ 已複製連結！' : '🔗 已取得連結！';
+                setTimeout(() => { btnText.innerText = '複製遊戲連結'; }, 2000);
+            }
+        }
+
+        function startGame() {
+            if (isGameStarted) return;
+            isGameStarted = true;
+
+            initAudio();
+            document.getElementById('welcomeModal').classList.add('hidden');
+
+            resetKanjiList();
+            nextQuestion();
+
+            startTimer();
+            startBGM();
+
+            if (customerLoopInterval) clearInterval(customerLoopInterval);
+            customerLoopInterval = setInterval(updateCustomers, 1000);
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        function resetKanjiList() {
+            gameState.availableKanji = [...KANJI_BANK];
+            for (let i = gameState.availableKanji.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.availableKanji[i], gameState.availableKanji[j]] = [gameState.availableKanji[j], gameState.availableKanji[i]];
+            }
+        }
+
+        function nextQuestion() {
+            if (gameState.availableKanji.length === 0) {
+                resetKanjiList();
+            }
+            gameState.currentQuiz = gameState.availableKanji.pop();
+
+            document.getElementById('targetChar').innerText = gameState.currentQuiz.char;
+            document.getElementById('transformStage').classList.add('hidden');
+        }
+
+        function submitAnswer(selectedRule) {
+            initAudio();
+            if (!gameState.currentQuiz) return;
+
+            if (selectedRule === gameState.currentQuiz.rule) {
+                playSound('correct');
+                gameState.pendingDish = gameState.currentQuiz;
+
+                document.getElementById('dishEmoji').innerText = gameState.currentQuiz.emoji;
+                document.getElementById('dishTitle').innerText = gameState.currentQuiz.dish;
+                document.getElementById('ruleExplanation').innerText = gameState.currentQuiz.explanation;
+
+                document.getElementById('transformStage').classList.remove('hidden');
+            } else {
+                playSound('wrong');
+                triggerAngryCustomer();
+                setTimeout(() => { nextQuestion(); }, 1000);
+            }
+        }
+
+        function transferDishToCounter() {
+            initAudio();
+            if (!gameState.pendingDish) return;
+
+            if (gameState.counterDishes.length >= 3) {
+                return;
+            }
+
+            gameState.counterDishes.push(gameState.pendingDish);
+            gameState.pendingDish = null;
+
+            document.getElementById('transformStage').classList.add('hidden');
+            renderDishCounter();
+            nextQuestion();
+        }
+
+        function renderDishCounter() {
+            const grid = document.getElementById('counterGrid');
+            const countBadge = document.getElementById('counterCount');
+            
+            if (countBadge) countBadge.innerText = gameState.counterDishes.length;
+
+            if (gameState.counterDishes.length === 0) {
+                grid.innerHTML = `<div class="col-span-3 py-3 italic text-xs text-amber-400/50">出菜檯空空如也</div>`;
+                return;
+            }
+
+            grid.innerHTML = gameState.counterDishes.map((dish, idx) => {
+                const isSelected = gameState.selectedDishIndex === idx;
+                const borderClass = isSelected
+                    ? 'border-2 border-yellow-300 bg-amber-800 scale-105 shadow-lg ring-2 ring-yellow-400'
+                    : 'border border-amber-700/60 bg-amber-900/70 hover:bg-amber-800/80';
+
+                return `
+                    <div onclick="selectCounterDish(${idx})" class="${borderClass} rounded-xl p-2 flex flex-col items-center justify-center cursor-pointer transition-all">
+                        <span class="text-3xl">${dish.emoji}</span>
+                        <span class="text-xs font-bold text-amber-100 truncate w-full mt-1">${dish.dish}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectCounterDish(idx) {
+            initAudio();
+            gameState.selectedDishIndex = gameState.selectedDishIndex === idx ? null : idx;
+            renderDishCounter();
+        }
+
+        // Trash Can Discard Logic
+        function discardSelectedDish() {
+            initAudio();
+            if (gameState.selectedDishIndex === null) {
+                playSound('wrong');
+                return;
+            }
+
+            playSound('angry');
+            gameState.counterDishes.splice(gameState.selectedDishIndex, 1);
+            gameState.selectedDishIndex = null;
+            renderDishCounter();
+        }
+
+        function toggleShopModal() {
+            initAudio();
+            const shopModal = document.getElementById('shopModal');
+            if (shopModal) {
+                shopModal.classList.toggle('hidden');
+            }
+        }
+
+        function buyProp(type) {
+            initAudio();
+            if (type === 'drink') {
+                if (gameState.coins >= 40) {
+                    gameState.coins -= 40;
+                    playSound('serve');
+                    // Boost all active customers patience to 100
+                    gameState.customerSlots.forEach(slot => {
+                        if (slot) slot.patience = 100;
+                    });
+                    renderCustomers();
+                    updateDashboard();
+                } else {
+                    playSound('wrong');
+                }
+            } else if (type === 'bell') {
+                if (gameState.coins >= 60) {
+                    gameState.coins -= 60;
+                    playSound('serve');
+                    // Spawn customers in all empty slots
+                    gameState.customerSlots.forEach((slot, idx) => {
+                        if (slot === null) spawnCustomer(idx);
+                    });
+                    renderCustomers();
+                    updateDashboard();
+                } else {
+                    playSound('wrong');
+                }
+            } else if (type === 'chef') {
+                if (gameState.coins >= 100) {
+                    gameState.coins -= 100;
+                    gameState.coinBonus += 10;
+                    playSound('correct');
+                    updateDashboard();
+                } else {
+                    playSound('wrong');
+                }
+            }
+        }
+
+        function startTimer() {
+            timeRemaining = TOTAL_GAME_TIME;
+            if (gameTimerInterval) clearInterval(gameTimerInterval);
+
+            gameTimerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                const timerEl = document.getElementById('gameTimer');
+                if (timerEl) {
+                    timerEl.innerText = timeStr;
+                    if (timeRemaining <= 60) {
+                        timerEl.classList.add('text-red-400', 'animate-pulse');
+                    } else {
+                        timerEl.classList.remove('text-red-400', 'animate-pulse');
+                    }
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(gameTimerInterval);
+                    finishGame();
+                }
+            }, 1000);
+        }
+
+        function updateCustomers() {
+            gameState.customerSlots.forEach((slot, idx) => {
+                if (slot === null) {
+                    if (Math.random() < 0.45) spawnCustomer(idx);
+                } else {
+                    slot.patience -= 7;
+                    if (slot.patience <= 0) {
+                        playSound('angry');
+                        gameState.score = Math.max(0, gameState.score - 5); // Deduct 5 points when customer leaves angry
+                        gameState.customerSlots[idx] = null;
+                        updateDashboard();
+                    }
+                }
+            });
+            renderCustomers();
+        }
+
+        function spawnCustomer(slotIdx) {
+            const rules = ["象形", "指事", "會意", "形聲"];
+            
+            // Prevent 3 customers from wanting the exact same rule cuisine
+            const otherRules = gameState.customerSlots
+                .filter((slot, idx) => idx !== slotIdx && slot !== null)
+                .map(slot => slot.desiredRule);
+
+            let availableRules = [...rules];
+            if (otherRules.length === 2 && otherRules[0] === otherRules[1]) {
+                availableRules = rules.filter(r => r !== otherRules[0]);
+            }
+
+            const desiredRule = availableRules[Math.floor(Math.random() * availableRules.length)];
+            const avatar = CUSTOMER_AVATARS[Math.floor(Math.random() * CUSTOMER_AVATARS.length)];
+
+            gameState.customerSlots[slotIdx] = {
+                avatar: avatar,
+                desiredRule: desiredRule,
+                patience: 100
+            };
+        }
+
+        function renderCustomers() {
+            gameState.customerSlots.forEach((slot, idx) => {
+                const slotEl = document.getElementById(`customerSlot-${idx}`);
+                if (!slotEl) return;
+
+                if (slot === null) {
+                    slotEl.innerHTML = `<div class="flex items-center gap-2 text-amber-600/40 text-xs italic"><span class="text-3xl">🪑</span><span>顧客席位空閒中...</span></div>`;
+                } else {
+                    const patiencePct = Math.max(0, slot.patience);
+                    let barColor = 'bg-emerald-500';
+                    if (patiencePct < 30) barColor = 'bg-red-500 animate-pulse';
+                    else if (patiencePct < 60) barColor = 'bg-amber-500';
+
+                    const dishTypeLabel = {
+                        "象形": "🥟 中式", "指事": "🥩 西式", "會意": "🍜 日式", "形聲": "🍗 韓式"
+                    }[slot.desiredRule];
+
+                    slotEl.innerHTML = `
+                        <div onclick="serveCustomerSlot(${idx})" class="w-full flex items-center justify-between cursor-pointer group gap-3">
+                            <div class="text-5xl group-hover:scale-110 transition-transform shrink-0">${slot.avatar}</div>
+                            <div class="flex-1 space-y-1">
+                                <div class="bg-black/60 border border-amber-500/50 px-2.5 py-1 rounded-xl text-xs md:text-sm text-amber-200 font-bold flex justify-between items-center">
+                                    <span>想吃【${slot.desiredRule}】菜餚</span>
+                                    <span class="text-amber-400 font-extrabold">${dishTypeLabel}</span>
+                                </div>
+                                <div class="w-full bg-black/60 h-2.5 rounded-full overflow-hidden border border-amber-700/50">
+                                    <div class="${barColor} h-full transition-all duration-300" style="width: ${patiencePct}%"></div>
+                                </div>
+                            </div>
+                            <button class="bg-amber-800 group-hover:bg-amber-700 text-amber-200 text-xs font-bold px-3 py-2 rounded-xl border border-amber-600 shrink-0">
+                                上菜 ➔
+                            </button>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function serveCustomerSlot(slotIdx) {
+            initAudio();
+            const customer = gameState.customerSlots[slotIdx];
+            if (!customer || gameState.selectedDishIndex === null) return;
+
+            const dish = gameState.counterDishes[gameState.selectedDishIndex];
+
+            if (dish.rule === customer.desiredRule) {
+                playSound('serve');
+                gameState.coins += (dish.price + gameState.coinBonus);
+                gameState.score += 10;
+                gameState.dishesServed++;
+
+                gameState.counterDishes.splice(gameState.selectedDishIndex, 1);
+                gameState.selectedDishIndex = null;
+                gameState.customerSlots[slotIdx] = null;
+
+                updateDashboard();
+                renderDishCounter();
+                renderCustomers();
+            } else {
+                playSound('wrong');
+                customer.patience -= 25;
+                renderCustomers();
+            }
+        }
+
+        function triggerAngryCustomer() {
+            const activeIndices = gameState.customerSlots.map((c, i) => c !== null ? i : -1).filter(i => i !== -1);
+            if (activeIndices.length > 0) {
+                const randIdx = activeIndices[Math.floor(Math.random() * activeIndices.length)];
+                gameState.customerSlots[randIdx].patience -= 30;
+                renderCustomers();
+            }
+        }
+
+        function updateDashboard() {
+            gameState.stars = Math.floor(gameState.score / 50);
+
+            document.getElementById('starDisplay').innerText = gameState.stars;
+            document.getElementById('coinDisplay').innerText = gameState.coins;
+            document.getElementById('scoreDisplay').innerText = gameState.score;
+        }
+
+        function finishGame() {
+            initAudio();
+            if (gameTimerInterval) clearInterval(gameTimerInterval);
+            if (customerLoopInterval) clearInterval(customerLoopInterval);
+
+            gameState.stars = Math.floor(gameState.score / 50);
+
+            document.getElementById('finalStars').innerText = `⭐ ${gameState.stars} 顆星`;
+            document.getElementById('finalCoins').innerText = `$${gameState.coins}`;
+            document.getElementById('finalScore').innerText = `${gameState.score} 分`;
+            document.getElementById('finalDishes').innerText = `${gameState.dishesServed} 道`;
+
+            document.getElementById('gameOverModal').classList.remove('hidden');
+        }
+
+        let audioCtx = null;
+        let isBgmMuted = false;
+        let bgmInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleBGM() {
+            initAudio();
+            isBgmMuted = !isBgmMuted;
+            const bgmIcon = document.getElementById('bgmIcon');
+            const bgmText = document.getElementById('bgmText');
+
+            if (isBgmMuted) {
+                if (bgmIcon) bgmIcon.innerText = '🔇';
+                if (bgmText) bgmText.innerText = '靜音';
+            } else {
+                if (bgmIcon) bgmIcon.innerText = '🎵';
+                if (bgmText) bgmText.innerText = '配樂';
+            }
+        }
+
+        function playSound(type) {
+            if (isBgmMuted || !audioCtx) return;
+
+            try {
+                const now = audioCtx.currentTime;
+                
+                if (type === 'correct') {
+                    const freqs = [523.25, 659.25, 783.99, 1046.50];
+                    freqs.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.3);
+                    });
+                } else if (type === 'wrong') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (type === 'serve') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.setValueAtTime(1760, now + 0.1);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'angry') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (e) {
+                console.error("Audio playback error:", e);
+            }
+        }
+
+        function startBGM() {
+            if (bgmInterval) clearInterval(bgmInterval);
+
+            const melody = [
+                523.25, 659.25, 783.99, 659.25,
+                587.33, 659.25, 783.99, 880.00,
+                523.25, 659.25, 783.99, 659.25,
+                587.33, 523.25, 440.00, 523.25
+            ];
+            let step = 0;
+
+            bgmInterval = setInterval(() => {
+                if (isBgmMuted || !audioCtx || !isGameStarted) return;
+                try {
+                    const now = audioCtx.currentTime;
+                    const freq = melody[step % melody.length];
+                    
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+                    
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+
+                    step++;
+                } catch (e) {}
+            }, 400);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initWelcomeModal();
+            renderDishCounter();
+            renderCustomers();
+        });
+    </script>
+</body>
+</html>
